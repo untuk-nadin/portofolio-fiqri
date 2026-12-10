@@ -1,0 +1,6 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Situs portofolio dengan panel admin, siap deploy ke Vercel"
+}
