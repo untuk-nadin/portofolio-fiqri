@@ -1,0 +1,13 @@
+#admin{max-width:640px;margin:0 auto;padding:28px 20px 120px;font:400 14px var(--mono)}
+#admin h1{font-size:2.2rem;line-height:1;margin:0 0 6px;letter-spacing:-.02em}
+#admin h3{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:34px 0 10px;padding-top:12px;border-top:1px solid var(--ink)}
+#admin label{display:block;margin:14px 0 0;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+#admin input[type=text],#admin input[type=password],#admin textarea{display:block;width:100%;margin-top:3px;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);padding:7px 0;font:400 14px var(--mono);resize:vertical;border-radius:0}
+#admin input:focus,#admin textarea:focus{outline:0;border-color:var(--acc)}
+.card{border:1px solid var(--line);padding:2px 14px 14px;margin:12px 0}
+.bt{background:transparent;color:var(--ink);border:1px solid var(--ink);padding:7px 12px;font:500 12px var(--mono);cursor:pointer;margin:12px 6px 0 0;text-decoration:none;display:inline-block}
+.bt.pri{background:var(--ink);color:var(--bg)}
+.bt:disabled{opacity:.4;cursor:default}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));margin-top:30px;border-top:1px solid var(--ink)}
+.msg{margin:10px 0 0;min-height:1.4em;color:var(--acc)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
