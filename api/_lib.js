@@ -39,18 +39,22 @@ async function kv(cmd) {
 
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const https = (v) => { v = str(v, 500).trim(); return /^https:\/\//.test(v) ? v : ''; };
+const img = (v) => { v = str(v, 500).trim(); return /^\/api\/img\?id=[a-f0-9]{16}$/.test(v) || /^https:\/\//.test(v) ? v : ''; };
+const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n).filter(x => x && typeof x === 'object') : []);
 
 function clean(b) {
   if (!b || typeof b !== 'object') throw new Error('BAD_BODY');
   return {
-    name: str(b.name, 80), role: str(b.role, 120), location: str(b.location, 80),
-    available: !!b.available, intro: str(b.intro, 400), about: str(b.about, 4000),
-    email: str(b.email, 120),
-    links: (Array.isArray(b.links) ? b.links : []).slice(0, 12).map(l => ({ label: str(l.label, 40), url: https(l.url) })).filter(l => l.label && l.url),
+    name: str(b.name, 80), tagline: str(b.tagline, 160), badge: str(b.badge, 80), status: str(b.status, 140),
+    location: str(b.location, 80), photo: img(b.photo), intro: str(b.intro, 500), about: str(b.about, 4000),
+    goal: str(b.goal, 400), email: str(b.email, 120), phone: str(b.phone, 30),
+    facts: arr(b.facts, 6).map(f => ({ value: str(f.value, 20), label: str(f.label, 40) })).filter(f => f.value || f.label),
+    education: arr(b.education, 20).map(p => ({ school: str(p.school, 120), degree: str(p.degree, 140), year: str(p.year, 30), desc: str(p.desc, 500) })).filter(p => p.school),
+    achievements: arr(b.achievements, 30).map(p => ({ title: str(p.title, 140), year: str(p.year, 30), desc: str(p.desc, 500) })).filter(p => p.title),
+    activities: arr(b.activities, 30).map(p => ({ title: str(p.title, 120), role: str(p.role, 120), year: str(p.year, 30), desc: str(p.desc, 500) })).filter(p => p.title),
     skills: (Array.isArray(b.skills) ? b.skills : []).slice(0, 40).map(s => str(s, 60)).filter(Boolean),
-    education: (Array.isArray(b.education) ? b.education : []).slice(0, 30).map(p => ({
-      school: str(p.school, 120), degree: str(p.degree, 140), year: str(p.year, 30), desc: str(p.desc, 400),
-    })).filter(p => p.school),
+    gallery: arr(b.gallery, 24).map(g => ({ url: img(g.url), caption: str(g.caption, 140) })).filter(g => g.url),
+    links: arr(b.links, 12).map(l => ({ label: str(l.label, 40), url: https(l.url) })).filter(l => l.label && l.url),
   };
 }
 
