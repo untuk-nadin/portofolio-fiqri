@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portofolio</title>
+<meta name="description" content="Portofolio pribadi: profil, riwayat pendidikan, keahlian, dan kontak.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Crect width='8' height='8' fill='%23c93a1e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="root"><noscript>Situs ini membutuhkan JavaScript.</noscript></div>
+<script src="/site.js"></script>
+<script>
+  const root = document.getElementById('root');
+  fetch('/api/content').then((r) => { if (!r.ok) throw 0; return r.json(); })
+    .catch(() => fetch('/content.json').then((r) => r.json()))
+    .then((d) => renderSite(d, root));
+</script>
+</body>
+</html>
