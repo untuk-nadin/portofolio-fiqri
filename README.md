@@ -1,11 +1,12 @@
 # Portofolio + Panel Admin
 
-Situs portofolio statis dengan panel admin di `/admin`. Isi disimpan di database Redis (Upstash) lewat fungsi serverless Vercel, jadi perubahan langsung tampil tanpa deploy ulang.
+Portofolio untuk lulusan SMA: profil dan foto, tentang, riwayat pendidikan, prestasi, organisasi, keahlian, galeri foto, dan kontak. Semua bisa diubah lewat panel admin di `/admin`, termasuk unggah foto. Isi dan foto disimpan di Redis (Upstash) lewat fungsi serverless Vercel, jadi perubahan langsung tampil tanpa deploy ulang.
 
 ## Struktur
 - `index.html`, `styles.css`, `site.js`: halaman publik
 - `admin/`: panel admin (login password)
 - `api/content.js`: baca (publik) dan simpan (admin) isi
+- `api/upload.js`, `api/img.js`: unggah dan tampilkan foto (disimpan di Redis, dikompres otomatis ±150–350 KB per foto)
 - `api/auth.js`: login/logout dengan cookie HttpOnly
 - `content.json`: isi awal / cadangan bila database kosong
 
@@ -36,3 +37,6 @@ npm i -g vercel
 cp .env.example .env.local   # isi nilainya
 vercel dev
 ```
+
+## Catatan foto
+Foto yang dihapus dari panel tidak langsung dihapus dari Redis (hanya tidak ditampilkan lagi). Paket gratis Upstash cukup untuk ratusan foto, jadi biasanya tidak perlu dibersihkan.
