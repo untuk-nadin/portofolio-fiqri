@@ -3,6 +3,12 @@
   const api = (m, p, b) => fetch(p, { method: m, headers: { 'Content-Type': 'application/json' }, body: b ? JSON.stringify(b) : undefined, credentials: 'same-origin' });
   const btn = (t, fn, c) => { const b = h('button', { class: 'bt' + (c ? ' ' + c : ''), type: 'button' }, t); b.addEventListener('click', fn); return b; };
 
+  function b64(buf) {
+    const u = new Uint8Array(buf); let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+
   async function shrink(file, max) {
     let bmp;
     try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) { bmp = await createImageBitmap(file); }
@@ -37,7 +43,7 @@
   }
 
   function editor(draft) {
-    const TABS = [['profil', 'Profil'], ['tentang', 'Tentang'], ['pendidikan', 'Pendidikan'], ['prestasi', 'Prestasi'], ['kegiatan', 'Kegiatan'], ['keahlian', 'Keahlian'], ['galeri', 'Galeri'], ['kontak', 'Kontak']];
+    const TABS = [['profil', 'Profil'], ['tentang', 'Tentang'], ['pendidikan', 'Pendidikan'], ['prestasi', 'Prestasi'], ['kegiatan', 'Kegiatan'], ['keahlian', 'Keahlian'], ['galeri', 'Galeri'], ['cv', 'CV'], ['kontak', 'Kontak']];
     let tab = 'profil', dirty = false;
     const note = h('p', {}, 'Belum ada perubahan.'), msg = h('p', { class: 'msg' });
     const touch = () => { dirty = true; note.textContent = 'Ada perubahan yang belum disimpan.'; msg.textContent = ''; };
@@ -100,6 +106,32 @@
       keahlian: () => [F('Keahlian (satu per baris)', () => draft.skills.join('\n'), (v) => (draft.skills = v.split('\n').map((s) => s.trim()).filter(Boolean)), { ta: 1, rows: 10 })],
       galeri: () => [...T('Galeri foto', 'Foto dikompres otomatis di perangkatmu sebelum diunggah. Bagian galeri tersembunyi jika kosong.'),
         LIST(draft.gallery, [{ k: 'url', label: 'Foto', img: 1, max: 1400 }, { k: 'caption', label: 'Keterangan (opsional)' }], { url: '', caption: '' }, 'Foto', (i) => i.caption || (i.url ? 'Foto' : ''))],
+      cv: () => {
+        const st = h('p', { class: 'hint' }), file = h('input', { type: 'file', accept: 'application/pdf,.pdf', hidden: '' });
+        const show = () => st.replaceChildren(draft.cv
+          ? h('span', {}, 'CV terpasang: ', h('b', {}, draft.cvName || 'CV.pdf'), ' — ', h('a', { href: draft.cv, target: '_blank' }, 'tes unduh'))
+          : 'Belum ada CV. Tombol unduh disembunyikan di situs.');
+        show();
+        file.addEventListener('change', async () => {
+          const f = file.files[0]; file.value = ''; if (!f) return;
+          if (f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) { st.textContent = 'File harus berformat PDF.'; return; }
+          if (f.size > 2700000) { st.textContent = 'Ukuran maksimal sekitar 2,5 MB. Kecilkan PDF-nya dulu.'; return; }
+          try {
+            const data = b64(await f.arrayBuffer()), parts = [];
+            for (let i = 0; i < data.length; i += 450000) parts.push(data.slice(i, i + 450000));
+            let id, url;
+            for (let i = 0; i < parts.length; i++) {
+              st.textContent = 'Mengunggah ' + (i + 1) + '/' + parts.length + '…';
+              const r = await api('POST', '/api/upload-cv', { id, index: i, total: parts.length, chunk: parts[i], name: f.name });
+              const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Gagal mengunggah.');
+              id = j.id; url = j.url;
+            }
+            draft.cv = url; draft.cvName = f.name; touch(); show(); st.append(' Terunggah. Klik "Simpan semua" untuk menerapkan.');
+          } catch (e) { st.textContent = 'Gagal: ' + e.message; }
+        });
+        return [...T('Berkas CV', 'Unggah file PDF (maksimal sekitar 2,5 MB). Pengunjung mengunduhnya lewat tombol "Unduh CV" di halaman utama.'),
+          st, btn(draft.cv ? 'Ganti CV' : 'Pilih file PDF', () => file.click()), btn('Hapus CV', () => { draft.cv = ''; draft.cvName = ''; touch(); show(); }), file];
+      },
       kontak: () => [
         F('Email', () => draft.email, (v) => (draft.email = v)),
         F('Nomor WhatsApp', () => draft.phone, (v) => (draft.phone = v), { ph: '0812 3456 7890' }),
