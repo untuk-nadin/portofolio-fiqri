@@ -6,9 +6,10 @@
     k.flat(9).forEach((c) => { if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c)); });
     return e;
   }
+  const okCv = (u) => /^\/api\/cv\?id=[a-f0-9]{16}$/.test(u || '');
   const L = (v) => (Array.isArray(v) ? v : []);
   window.normContent = function (d) {
-    const o = Object.assign({ name: '', tagline: '', badge: '', status: '', location: '', photo: '', intro: '', about: '', goal: '', email: '', phone: '' }, d || {});
+    const o = Object.assign({ name: '', tagline: '', badge: '', status: '', location: '', photo: '', intro: '', about: '', goal: '', email: '', phone: '', cv: '', cvName: '' }, d || {});
     ['facts', 'education', 'achievements', 'activities', 'skills', 'gallery', 'links'].forEach((k) => (o[k] = L(o[k])));
     return o;
   };
@@ -59,7 +60,7 @@
             d.tagline ? h('p', { class: 'tag' }, d.tagline) : null,
             d.intro ? h('p', { class: 'intro' }, d.intro) : null,
             d.status ? h('p', { class: 'st' }, d.status) : null,
-            h('div', { class: 'cta' }, defs.length ? h('a', { class: 'b f', href: '#' + defs[0][0] }, 'Kenali saya') : null, h('a', { class: 'b', href: '#kontak' }, 'Hubungi saya'))),
+            h('div', { class: 'cta' }, defs.length ? h('a', { class: 'b f', href: '#' + defs[0][0] }, 'Kenali saya') : null, h('a', { class: 'b', href: '#kontak' }, 'Hubungi saya'), okCv(d.cv) ? h('a', { class: 'b', href: d.cv, download: '' }, 'Unduh CV ↓') : null)),
           h('div', { class: 'pt' }, h('div', { class: 'fr' }, ok(d.photo) ? h('img', { src: d.photo, alt: 'Foto ' + d.name }) : h('div', { class: 'mo' }, initials)))),
         d.facts.length ? h('div', { class: 'facts' }, d.facts.map((f) => h('div', {}, h('b', {}, f.value), h('span', {}, f.label)))) : null)),
       ...secs,
@@ -68,7 +69,7 @@
           d.email ? h('a', { class: 'm', href: 'mailto:' + d.email }, d.email) : null,
           digits ? h('p', { class: 'ph' }, 'WhatsApp: ', h('a', { href: 'https://wa.me/' + digits, target: '_blank', rel: 'noopener' }, d.phone)) : null,
           d.location ? h('p', { class: 'lc' }, d.location) : null,
-          h('div', { class: 'lk' }, d.links.filter((l) => ok(l.url)).map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label + ' ↗'))))),
+          h('div', { class: 'lk' }, okCv(d.cv) ? h('a', { href: d.cv, download: '' }, 'Unduh CV (PDF) ↓') : null, d.links.filter((l) => ok(l.url)).map((l) => h('a', { href: l.url, target: '_blank', rel: 'noopener' }, l.label + ' ↗'))))),
         h('div', { class: 'ft' }, '© ' + new Date().getFullYear() + ' ' + d.name))));
 
     const items = r.querySelectorAll('.rv');

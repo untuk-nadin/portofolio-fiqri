@@ -6,6 +6,7 @@ Portofolio untuk lulusan SMA: profil dan foto, tentang, riwayat pendidikan, pres
 - `index.html`, `styles.css`, `site.js`: halaman publik
 - `admin/`: panel admin (login password)
 - `api/content.js`: baca (publik) dan simpan (admin) isi
+- `api/upload-cv.js`, `api/cv.js`: unggah dan unduh CV (PDF, maks. ±2,5 MB, dipotong-potong ke Redis)
 - `api/upload.js`, `api/img.js`: unggah dan tampilkan foto (disimpan di Redis, dikompres otomatis ±150–350 KB per foto)
 - `api/auth.js`: login/logout dengan cookie HttpOnly
 - `content.json`: isi awal / cadangan bila database kosong
