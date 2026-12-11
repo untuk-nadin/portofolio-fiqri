@@ -40,6 +40,7 @@ async function kv(cmd) {
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const https = (v) => { v = str(v, 500).trim(); return /^https:\/\//.test(v) ? v : ''; };
 const img = (v) => { v = str(v, 500).trim(); return /^\/api\/img\?id=[a-f0-9]{16}$/.test(v) || /^https:\/\//.test(v) ? v : ''; };
+const cvUrl = (v) => { v = str(v, 100).trim(); return /^\/api\/cv\?id=[a-f0-9]{16}$/.test(v) ? v : ''; };
 const arr = (v, n) => (Array.isArray(v) ? v.slice(0, n).filter(x => x && typeof x === 'object') : []);
 
 function clean(b) {
@@ -47,7 +48,7 @@ function clean(b) {
   return {
     name: str(b.name, 80), tagline: str(b.tagline, 160), badge: str(b.badge, 80), status: str(b.status, 140),
     location: str(b.location, 80), photo: img(b.photo), intro: str(b.intro, 500), about: str(b.about, 4000),
-    goal: str(b.goal, 400), email: str(b.email, 120), phone: str(b.phone, 30),
+    goal: str(b.goal, 400), cv: cvUrl(b.cv), cvName: str(b.cvName, 80), email: str(b.email, 120), phone: str(b.phone, 30),
     facts: arr(b.facts, 6).map(f => ({ value: str(f.value, 20), label: str(f.label, 40) })).filter(f => f.value || f.label),
     education: arr(b.education, 20).map(p => ({ school: str(p.school, 120), degree: str(p.degree, 140), year: str(p.year, 30), desc: str(p.desc, 500) })).filter(p => p.school),
     achievements: arr(b.achievements, 30).map(p => ({ title: str(p.title, 140), year: str(p.year, 30), desc: str(p.desc, 500) })).filter(p => p.title),
