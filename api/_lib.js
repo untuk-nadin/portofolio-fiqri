@@ -59,4 +59,12 @@ function clean(b) {
   };
 }
 
-module.exports = { makeToken, isAuthed, checkPassword, kv, clean };
+// Isi disimpan sebagai {v: versi, data}. Data lama (tanpa pembungkus) dianggap versi '0'.
+async function load() {
+  const raw = await kv(['GET', 'portfolio']);
+  if (!raw) return null;
+  const o = JSON.parse(raw);
+  return o && o.data && o.v ? o : { v: '0', data: o };
+}
+
+module.exports = { makeToken, isAuthed, checkPassword, kv, clean, load };
