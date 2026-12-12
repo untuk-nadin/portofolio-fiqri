@@ -31,3 +31,4 @@ textarea{resize:vertical}
 .bar p{margin:0;font-size:13px;color:var(--mute)}
 .msg{color:var(--wine)!important;font-weight:500}
 .login{max-width:360px;margin:12vh auto 0}
+.warn{background:color-mix(in srgb,var(--brass) 16%,transparent);border-left:3px solid var(--brass);padding:10px 14px;margin:0 0 16px;font-size:14px}
