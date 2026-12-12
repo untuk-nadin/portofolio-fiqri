@@ -5,7 +5,8 @@ Portofolio untuk lulusan SMA: profil dan foto, tentang, riwayat pendidikan, pres
 ## Struktur
 - `index.html`, `styles.css`, `site.js`: halaman publik
 - `admin/`: panel admin (login password)
-- `api/content.js`: baca (publik) dan simpan (admin) isi
+- `api/content.js`: baca (publik) dan simpan (admin) isi, dengan versi dan perlindungan tertimpa
+- `api/history.js`: 10 versi terakhir sebelum setiap simpan
 - `api/upload-cv.js`, `api/cv.js`: unggah dan unduh CV (PDF, maks. ±2,5 MB, dipotong-potong ke Redis)
 - `api/upload.js`, `api/img.js`: unggah dan tampilkan foto (disimpan di Redis, dikompres otomatis ±150–350 KB per foto)
 - `api/auth.js`: login/logout dengan cookie HttpOnly
@@ -41,3 +42,13 @@ vercel dev
 
 ## Catatan foto
 Foto yang dihapus dari panel tidak langsung dihapus dari Redis (hanya tidak ditampilkan lagi). Paket gratis Upstash cukup untuk ratusan foto, jadi biasanya tidak perlu dibersihkan.
+
+## Perlindungan agar isi tidak kembali ke awal
+- **Database error tidak diganti isi contoh.** Kalau Redis gagal dibaca, server membalas error (503). Admin menolak membuka editor, dan situs publik memakai salinan terakhir yang tersimpan di browser pengunjung.
+- **Tidak bisa menimpa versi yang lebih baru.** Setiap simpan membawa nomor versi. Kalau isi sudah diubah dari tab atau perangkat lain, simpan dibatalkan (409), bukan menimpa.
+- **Riwayat 10 versi.** Tab Cadangan di admin menampilkan versi sebelumnya dan bisa dimuat kembali.
+- **Draf otomatis.** Perubahan yang belum disimpan disimpan di browser admin dan ditawarkan kembali saat panel dibuka lagi.
+- **Cadangan file.** Tab Cadangan bisa mengunduh isi situs sebagai `.json` dan memulihkannya.
+- `content.json` di repo hanya isi awal. Menimpa file di GitHub tidak mengubah isi yang sudah tersimpan di Redis.
+
+Pastikan variabel `KV_REST_API_URL` dan `KV_REST_API_TOKEN` aktif untuk **Production** (Settings > Environment Variables). Kalau salah satu environment memakai database berbeda, isi yang tampil bisa terlihat "kembali ke awal".

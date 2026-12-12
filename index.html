@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("pf_theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -16,8 +17,18 @@
 <script src="/site.js"></script>
 <script>
   const root = document.getElementById('root');
-  fetch('/api/content').then((r) => { if (!r.ok) throw 0; return r.json(); })
-    .catch(() => fetch('/content.json').then((r) => r.json()))
+  const KEY = 'pf_cache';
+  fetch('/api/content')
+    .then((r) => {
+      if (!r.ok) throw 0;
+      const src = r.headers.get('X-Source');
+      return r.json().then((d) => { if (src === 'db') { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} } return d; });
+    })
+    .catch(() => {
+      // Server/database gagal: pakai salinan terakhir yang pernah tampil, bukan isi bawaan.
+      try { const c = localStorage.getItem(KEY); if (c) return JSON.parse(c); } catch (e) {}
+      return fetch('/content.json').then((r) => r.json());
+    })
     .then((d) => renderSite(d, root));
 </script>
 </body>
